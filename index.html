@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MoonJunk — A Placement Puzzle on the Moon</title>
+    <meta name="description" content="Defend a lunar habitat with a slingshot, a fridge and a fan. A placement puzzle for iPhone and iPad: 61 hand-made levels in five craters. No ads, no accounts, no tracking.">
+    <meta property="og:title" content="MoonJunk — A Placement Puzzle on the Moon">
+    <meta property="og:description" content="Place. Aim. Hold. Defend a lunar habitat with a slingshot, a fridge and a fan.">
+    <meta property="og:image" content="https://joamafer.github.io/moonjunk-support/images/og-image.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:url" content="https://joamafer.github.io/moonjunk-support/">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="MoonJunk — A Placement Puzzle on the Moon">
+    <meta name="twitter:description" content="Place. Aim. Hold. Defend a lunar habitat with a slingshot, a fridge and a fan.">
+    <meta name="twitter:image" content="https://joamafer.github.io/moonjunk-support/images/og-image.jpg">
+    <meta name="theme-color" content="#0D1027">
+    <link rel="icon" href="images/app-icon-128.png" type="image/png">
+    <link rel="apple-touch-icon" href="images/app-icon-180.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        /* Colours sampled from the game's own art: sky, icon, board, buttons and placement rings. */
+        :root {
+            --bg-deep: #0D1027;
+            --bg-deeper: #090B20;
+            --bg-card: rgba(26, 35, 62, 0.72);
+            --bg-card-solid: #151C36;
+            --bg-raised: #202A4D;
+            --text-primary: #F1E9DD;
+            --text-secondary: #93A0C4;
+            --regolith: #CEC9C7;
+            --sand: #D2BD9E;
+            --orange: #E8862E;
+            --orange-light: #ED9651;
+            --orange-glow: rgba(232, 134, 46, 0.32);
+            --teal: #589598;
+            --teal-light: #7FD6D2;
+            --teal-glow: rgba(127, 214, 210, 0.22);
+            --green: #9AB85F;
+            --border: rgba(127, 214, 210, 0.14);
+            --border-strong: rgba(127, 214, 210, 0.3);
+            --gradient-warm: linear-gradient(135deg, #D2BD9E 0%, #E8862E 100%);
+            --plate: 6px 22px 6px 22px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-deep);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        img { max-width: 100%; }
+
+        a:focus-visible, button:focus-visible {
+            outline: 2px solid var(--teal-light);
+            outline-offset: 3px;
+            border-radius: 6px;
+        }
+
+        /* ── Canvas Starfield ── */
+        #starfield {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* ── Z-Layering ── */
+        nav, main, section, footer, .hero {
+            position: relative;
+            z-index: 1;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* ── Scroll Reveal ── */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+                        transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: none;
+        }
+
+        /* ── Navigation ── */
+        nav {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 100;
+            padding: 14px 0;
+            background: rgba(13, 16, 39, 0.6);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border-bottom: 1px solid var(--border);
+            transition: background 0.3s;
+        }
+        nav.scrolled { background: rgba(13, 16, 39, 0.92); }
+
+        nav .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            font-size: 1.35rem;
+            font-weight: 800;
+            letter-spacing: -0.01em;
+            color: var(--text-primary);
+        }
+        .logo img {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+        }
+        .logo span em {
+            font-style: normal;
+            color: var(--orange);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            list-style: none;
+        }
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+        .nav-links a:hover { color: var(--text-primary); }
+
+        .store-badge {
+            display: inline-flex;
+            align-items: center;
+            line-height: 0;
+            transition: transform 0.3s, opacity 0.2s;
+        }
+        .store-badge:hover {
+            transform: translateY(-3px);
+            opacity: 0.9;
+        }
+        .store-badge img { height: 40px; width: auto; display: block; }
+        .store-badge.large img { height: 54px; }
+
+        /* ── Hero ── */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding: 130px 0 60px;
+            overflow: hidden;
+        }
+        .hero::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 700px 500px at 74% 46%, rgba(88, 149, 152, 0.16) 0%, transparent 70%),
+                radial-gradient(ellipse 900px 600px at 20% 30%, rgba(32, 42, 77, 0.55) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .hero .container {
+            display: grid;
+            grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+            gap: 48px;
+            align-items: center;
+            position: relative;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--teal-light);
+            margin-bottom: 20px;
+        }
+        .eyebrow::before {
+            content: '';
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--orange);
+        }
+
+        .hero-content h1 {
+            font-size: clamp(2.6rem, 5.4vw, 4.4rem);
+            font-weight: 900;
+            line-height: 1.02;
+            margin-bottom: 24px;
+            letter-spacing: -0.03em;
+        }
+        .hero-content h1 .accent { color: var(--orange); }
+
+        .hero-content .subtitle {
+            font-size: 1.15rem;
+            color: var(--text-secondary);
+            margin-bottom: 14px;
+            max-width: 520px;
+            line-height: 1.7;
+        }
+
+        .hero-tagline {
+            font-size: 0.98rem;
+            color: var(--sand);
+            font-weight: 500;
+            margin-bottom: 34px;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .btn-ghost {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-primary);
+            padding: 0 24px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            border: 1.5px solid rgba(241, 233, 221, 0.18);
+            transition: all 0.3s;
+            height: 54px;
+        }
+        .btn-ghost:hover {
+            border-color: var(--border-strong);
+            background: rgba(127, 214, 210, 0.06);
+        }
+
+        .hero-visual {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .hero-visual img {
+            width: 100%;
+            max-width: 660px;
+            height: auto;
+            filter: drop-shadow(0 34px 50px rgba(5, 6, 18, 0.7));
+            animation: heroFloat 8s ease-in-out infinite;
+        }
+        @keyframes heroFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-12px); }
+        }
+
+        /* ── Stats ── */
+        .stats {
+            padding: 64px 0;
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            background: rgba(13, 16, 39, 0.5);
+        }
+        .stats .container {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 32px;
+            text-align: center;
+        }
+        .stat-number {
+            font-size: clamp(2.2rem, 4vw, 3.2rem);
+            font-weight: 900;
+            background: var(--gradient-warm);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            color: transparent;
+            line-height: 1.2;
+            font-variant-numeric: tabular-nums;
+        }
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            margin-top: 6px;
+            font-weight: 500;
+        }
+
+        /* ── Section Headers ── */
+        .section-header {
+            text-align: center;
+            margin-bottom: 64px;
+        }
+        .section-header h2 {
+            font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+            font-weight: 800;
+            margin-bottom: 16px;
+            letter-spacing: -0.02em;
+        }
+        .section-header p {
+            color: var(--text-secondary);
+            font-size: 1.08rem;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.7;
+        }
+
+        .how-it-works, .features, .cast, .screenshots, .craters { padding: 110px 0; }
+
+        /* ── Plates (the game's console cards: two soft corners, two tight ones) ── */
+        .plate {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--plate);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s, box-shadow 0.4s;
+        }
+        .plate:hover {
+            border-color: var(--border-strong);
+            box-shadow: 0 20px 60px rgba(5, 6, 18, 0.45);
+        }
+
+        /* ── How It Works ── */
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 28px;
+        }
+        .step-card {
+            text-align: center;
+            padding: 36px 28px 38px;
+        }
+        .step-card:hover { transform: translateY(-6px); }
+        .step-art {
+            width: 120px;
+            height: 120px;
+            object-fit: contain;
+            display: block;
+            margin: 0 auto 8px;
+            filter: drop-shadow(0 10px 16px rgba(5, 6, 18, 0.55));
+        }
+        .step-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: var(--orange);
+            font-weight: 800;
+            font-size: 1.1rem;
+            color: var(--bg-deep);
+            margin-bottom: 18px;
+        }
+        .step-card h3 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+        .step-card p {
+            color: var(--text-secondary);
+            font-size: 0.94rem;
+            line-height: 1.7;
+        }
+
+        /* ── Features ── */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+        .feature-card { padding: 30px; }
+        .feature-card:hover { transform: translateY(-4px); }
+        .feature-icon {
+            width: 76px;
+            height: 76px;
+            border-radius: 6px 16px 6px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 18px;
+            background: rgba(127, 214, 210, 0.08);
+            border: 1px solid var(--border);
+        }
+        .feature-icon.warm { background: rgba(232, 134, 46, 0.1); border-color: rgba(232, 134, 46, 0.18); }
+        .feature-icon img { width: 66px; height: 66px; object-fit: contain; }
+        .feature-card h3 {
+            font-size: 1.12rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        .feature-card p {
+            color: var(--text-secondary);
+            font-size: 0.92rem;
+            line-height: 1.65;
+        }
+
+        /* ── Cast ── */
+        .cast-group + .cast-group { margin-top: 72px; }
+        .cast-title {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--teal-light);
+            margin-bottom: 22px;
+        }
+        .cast-title::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+        .cast-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+        }
+        .cast-card {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            padding: 18px 22px 18px 16px;
+        }
+        .cast-card:hover { transform: translateY(-3px); }
+        .cast-card img {
+            width: 104px;
+            height: 104px;
+            flex-shrink: 0;
+            object-fit: contain;
+            filter: drop-shadow(0 8px 12px rgba(5, 6, 18, 0.5));
+        }
+        .cast-card h4 {
+            font-size: 1.08rem;
+            font-weight: 700;
+            display: flex;
+            flex-direction: column-reverse;
+            align-items: flex-start;
+            gap: 7px;
+            margin-bottom: 6px;
+        }
+        .cast-card p {
+            color: var(--text-secondary);
+            font-size: 0.86rem;
+            line-height: 1.55;
+        }
+        .tag {
+            display: inline-block;
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            padding: 3px 8px;
+            border-radius: 20px;
+            color: var(--teal-light);
+            background: rgba(127, 214, 210, 0.1);
+            white-space: nowrap;
+        }
+        .tag.paid { color: var(--orange-light); background: rgba(232, 134, 46, 0.12); }
+
+        /* ── Screenshots (landscape frames, 1400 × 644) ── */
+        .screenshots-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 26px;
+        }
+        .screenshot-frame {
+            position: relative;
+            aspect-ratio: 1400 / 644;
+            border-radius: 18px;
+            overflow: hidden;
+            background: var(--bg-card-solid);
+            box-shadow: 0 24px 64px rgba(5, 6, 18, 0.55), 0 0 0 1px rgba(127, 214, 210, 0.12);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .screenshot-frame:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 32px 80px rgba(5, 6, 18, 0.65), 0 0 0 1px rgba(232, 134, 46, 0.3);
+        }
+        .screenshot-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .screenshot-item figcaption {
+            text-align: center;
+            margin-top: 16px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            letter-spacing: 0.01em;
+        }
+
+        /* ── Craters and price ── */
+        .crater-row {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 14px;
+            margin-bottom: 28px;
+        }
+        .crater-card {
+            padding: 20px 16px 22px;
+            text-align: center;
+        }
+        .crater-card:hover { transform: translateY(-4px); }
+        .crater-card img {
+            width: 96px;
+            height: 96px;
+            border-radius: 6px 16px 6px 16px;
+            display: block;
+            margin: 0 auto 14px;
+            border: 1px solid var(--border);
+        }
+        .crater-numeral {
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+        }
+        .crater-card h3 {
+            font-size: 1.02rem;
+            font-weight: 700;
+            margin: 2px 0 8px;
+        }
+        .crater-card p {
+            color: var(--text-secondary);
+            font-size: 0.82rem;
+            line-height: 1.5;
+            margin-top: 10px;
+        }
+
+        .pricing-cards {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            max-width: 880px;
+            margin: 0 auto;
+        }
+        .pricing-card {
+            padding: 36px;
+            position: relative;
+            overflow: hidden;
+        }
+        .pricing-card.featured { border-color: rgba(232, 134, 46, 0.3); }
+        .pricing-card.featured::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: var(--gradient-warm);
+        }
+        .pricing-badge {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            margin-bottom: 18px;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+        .pricing-badge.free { background: rgba(127, 214, 210, 0.1); color: var(--teal-light); }
+        .pricing-badge.premium { background: rgba(232, 134, 46, 0.12); color: var(--orange-light); }
+        .pricing-card h3 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: -0.01em;
+            margin-bottom: 6px;
+        }
+        .pricing-card .price-note {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 14px;
+        }
+        .pricing-features { list-style: none; }
+        .pricing-features li {
+            padding: 11px 0;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            color: var(--text-secondary);
+            font-size: 0.92rem;
+            border-bottom: 1px solid var(--border);
+        }
+        .pricing-features li:last-child { border-bottom: none; }
+        .pricing-features li svg {
+            width: 18px;
+            height: 18px;
+            color: var(--teal-light);
+            flex-shrink: 0;
+            margin-top: 3px;
+        }
+        .price-line {
+            max-width: 760px;
+            margin: 36px auto 0;
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.98rem;
+            line-height: 1.7;
+        }
+        .price-line strong { color: var(--text-primary); font-weight: 600; }
+
+        /* ── CTA ── */
+        .cta {
+            padding: 130px 0 0;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .cta::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse 600px 360px at 50% 34%, rgba(232, 134, 46, 0.1) 0%, transparent 70%);
+        }
+        .cta .container { position: relative; z-index: 1; }
+        .cta h2 {
+            font-size: clamp(2rem, 4vw, 3.2rem);
+            font-weight: 900;
+            margin-bottom: 16px;
+            letter-spacing: -0.02em;
+        }
+        .cta h2 .accent { color: var(--orange); }
+        .cta p {
+            color: var(--text-secondary);
+            font-size: 1.12rem;
+            margin-bottom: 36px;
+        }
+        .moon-limb {
+            display: block;
+            width: 100%;
+            min-width: 1100px;
+            height: auto;
+            margin: 70px 0 -2px 50%;
+            transform: translateX(-50%);
+            position: relative;
+        }
+
+        /* ── Footer ── */
+        footer {
+            padding: 44px 0 40px;
+            background: var(--bg-deeper);
+            border-top: 1px solid var(--border);
+        }
+        footer .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 24px;
+        }
+        .footer-links {
+            display: flex;
+            gap: 28px;
+            list-style: none;
+        }
+        .footer-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.2s;
+        }
+        .footer-links a:hover { color: var(--text-primary); }
+        .copyright {
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+        }
+        .legal {
+            max-width: 1200px;
+            margin: 26px auto 0;
+            padding: 0 24px;
+            color: var(--text-secondary);
+            opacity: 0.7;
+            font-size: 0.72rem;
+            text-align: center;
+        }
+
+        /* ── Responsive ── */
+        @media (max-width: 1100px) {
+            .cast-grid { grid-template-columns: repeat(2, 1fr); }
+            .crater-row { grid-template-columns: repeat(3, 1fr); }
+        }
+
+        @media (max-width: 1024px) {
+            .nav-links { display: none; }
+            .hero .container {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+            .hero-content .subtitle { margin: 0 auto 14px; }
+            .eyebrow { justify-content: center; }
+            .hero-buttons { justify-content: center; }
+            .hero-visual { margin-top: 8px; }
+            .hero-visual img { max-width: 560px; }
+            .features-grid { grid-template-columns: repeat(2, 1fr); }
+            .pricing-cards { grid-template-columns: 1fr; max-width: 480px; }
+            .steps-grid { grid-template-columns: 1fr; max-width: 440px; margin: 0 auto; }
+        }
+
+        @media (max-width: 768px) {
+            .hero { padding: 108px 0 40px; min-height: 0; }
+            .hero-content h1 { font-size: 2.6rem; }
+            .hero-content .subtitle { font-size: 1.05rem; }
+            .stats { padding: 48px 0; }
+            .stats .container { grid-template-columns: repeat(2, 1fr); gap: 28px 16px; }
+            .features-grid { grid-template-columns: 1fr; }
+            .cast-grid { grid-template-columns: 1fr; }
+            .screenshots-grid { grid-template-columns: 1fr; gap: 28px; }
+            .crater-row { grid-template-columns: 1fr; }
+            .crater-card {
+                display: grid;
+                grid-template-columns: 84px 1fr;
+                column-gap: 16px;
+                align-items: center;
+                text-align: left;
+                padding: 16px 18px;
+            }
+            .crater-card img { width: 84px; height: 84px; margin: 0; grid-row: 1 / span 4; }
+            .crater-card .tag { justify-self: start; }
+            .crater-card p { margin-top: 6px; }
+            .section-header h2 { font-size: 1.8rem; }
+            .section-header { margin-bottom: 44px; }
+            .pricing-card { padding: 28px 24px; }
+            footer .container {
+                flex-direction: column;
+                gap: 20px;
+                text-align: center;
+            }
+            .footer-links { flex-wrap: wrap; justify-content: center; }
+            .how-it-works, .features, .cast, .screenshots, .craters { padding: 76px 0; }
+            .cta { padding-top: 96px; }
+        }
+
+        @media (max-width: 480px) {
+            nav { padding: 12px 0; }
+            nav .container, .container { padding-left: 18px; padding-right: 18px; }
+            .logo { font-size: 1.2rem; }
+            .eyebrow { font-size: 0.68rem; letter-spacing: 0.08em; gap: 8px; }
+            .hero-content h1 { font-size: 2.3rem; }
+            .store-badge.large img { height: 48px; }
+            .btn-ghost { height: 48px; padding: 0 20px; }
+            .cast-card { gap: 14px; padding: 16px 18px 16px 12px; }
+            .cast-card img { width: 84px; height: 84px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            .reveal { opacity: 1; transform: none; transition: none; }
+            .hero-visual img { animation: none; }
+            .plate, .store-badge, .screenshot-frame { transition: none; }
+        }
+    </style>
+    <noscript><style>.reveal { opacity: 1; transform: none; }</style></noscript>
+</head>
+<body>
+    <!-- Starfield Canvas -->
+    <canvas id="starfield" aria-hidden="true"></canvas>
+
+    <!-- Navigation -->
+    <nav id="navbar" aria-label="Main">
+        <div class="container">
+            <a href="index.html" class="logo">
+                <img src="images/app-icon-128.png" alt="" width="34" height="34">
+                <span>Moon<em>Junk</em></span>
+            </a>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="#how-it-works">How It Works</a></li>
+                <li><a href="#features">Features</a></li>
+                <li><a href="#cast">The Cast</a></li>
+                <li><a href="#screenshots">Screenshots</a></li>
+                <li><a href="#craters">Price</a></li>
+                <li><a href="support.html">Support</a></li>
+            </ul>
+            <a href="https://apps.apple.com/app/id6852095713" class="store-badge">
+                <img src="images/app-store-badge.svg" alt="Download on the App Store" width="120" height="40">
+            </a>
+        </div>
+    </nav>
+
+    <main>
+    <!-- Hero -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <p class="eyebrow">A placement puzzle for iPhone and iPad</p>
+                <h1>Place. Aim. <span class="accent">Hold.</span></h1>
+                <p class="subtitle">Creatures are heading for your lunar habitat, and all you have is junk from Earth: a slingshot, a fridge, a fan. Put each piece on the right anchor, turn it the right way, then press Start and watch whether your plan holds.</p>
+                <p class="hero-tagline">One question per level: where, and facing which way?</p>
+                <div class="hero-buttons">
+                    <a href="https://apps.apple.com/app/id6852095713" class="store-badge large">
+                        <img src="images/app-store-badge.svg" alt="Download on the App Store" width="162" height="54">
+                    </a>
+                    <a href="#how-it-works" class="btn-ghost">See how it works</a>
+                </div>
+            </div>
+            <div class="hero-visual">
+                <img src="images/hero-diorama.webp" width="1240" height="821" alt="A floating slab of the Moon: a sand path runs from a rocky den down stone steps to a small domed habitat. A slingshot, a fridge, a fan, a magnifying glass, a toaster and a parasol stand beside the path while green and pink creatures walk along it.">
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats -->
+    <section class="stats reveal" aria-label="The game in numbers">
+        <div class="container">
+            <div class="stat-item">
+                <div class="stat-number" data-target="61">61</div>
+                <div class="stat-label">Levels</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" data-target="5">5</div>
+                <div class="stat-label">Craters</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" data-target="6">6</div>
+                <div class="stat-label">Pieces of junk</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" data-target="9">9</div>
+                <div class="stat-label">Kinds of creature</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works -->
+    <section class="how-it-works" id="how-it-works">
+        <div class="container">
+            <div class="section-header reveal">
+                <h2>Three moves, then you watch</h2>
+                <p>You plan with the whole level in view and no clock running. Nothing happens until you press Start.</p>
+            </div>
+            <div class="steps-grid">
+                <div class="step-card plate reveal">
+                    <img class="step-art" src="images/piece-slingshot.webp" alt="" width="256" height="256" loading="lazy">
+                    <div class="step-number">1</div>
+                    <h3>Place</h3>
+                    <p>Drag a piece from the tray onto an anchor, or tap the anchor. Every level has its own kit and more anchors than pieces, so the choice is yours.</p>
+                </div>
+                <div class="step-card plate reveal">
+                    <img class="step-art" src="images/piece-fan.webp" alt="" width="256" height="256" loading="lazy">
+                    <div class="step-number">2</div>
+                    <h3>Aim</h3>
+                    <p>Tap a placed piece to turn it. Pieces act in the direction they face, and the tiles they reach are marked on the ground.</p>
+                </div>
+                <div class="step-card plate reveal">
+                    <img class="step-art" src="images/habitat.webp" alt="" width="256" height="256" loading="lazy">
+                    <div class="step-number">3</div>
+                    <h3>Hold</h3>
+                    <p>Press Start and the wave walks the path. If no creature gets through, the level is cleared. If one reaches the habitat, the habitat falls and you place again.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features -->
+    <section class="features" id="features">
+        <div class="container">
+            <div class="section-header reveal">
+                <h2>A puzzle about position and nothing else</h2>
+                <p>No coins, no upgrades, no lives, no waiting. A kit, a path and a wave.</p>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card plate reveal">
+                    <div class="feature-icon"><img src="images/den.webp" alt="" width="256" height="256" loading="lazy"></div>
+                    <h3>Nothing left to chance</h3>
+                    <p>The same placement always gives the same result. Before you press Start you can see the path, the anchors, and which creatures are coming and how many.</p>
+                </div>
+                <div class="feature-card plate reveal">
+                    <div class="feature-icon warm"><img src="images/piece-toaster.webp" alt="" width="256" height="256" loading="lazy"></div>
+                    <h3>61 hand-made levels</h3>
+                    <p>Five craters, each built around something new: ledges to blow creatures off, sunlight and shade, armour, and waves that arrive in several parts. Every level has a known two-star solution.</p>
+                </div>
+                <div class="feature-card plate reveal">
+                    <div class="feature-icon"><img src="images/habitat.webp" alt="" width="256" height="256" loading="lazy"></div>
+                    <h3>Two stars a level</h3>
+                    <p>One star for holding the habitat. A second for doing it with a piece left unused, which is where the real puzzle is. Stars open the next craters.</p>
+                </div>
+                <div class="feature-card plate reveal">
+                    <div class="feature-icon warm"><img src="images/piece-lens.webp" alt="" width="256" height="256" loading="lazy"></div>
+                    <h3>A hint when you want one</h3>
+                    <p>The light bulb marks where one piece of the solution goes. You get one free hint a day, three if you own the extra craters, and a piece once shown stays shown.</p>
+                </div>
+                <div class="feature-card plate reveal">
+                    <div class="feature-icon"><img src="images/piece-parasol.webp" alt="" width="256" height="256" loading="lazy"></div>
+                    <h3>No ads, no accounts, no tracking</h3>
+                    <p>The game shows no adverts, asks for no sign-in and collects nothing. Your stars, hints and settings are kept on your device only.</p>
+                </div>
+                <div class="feature-card plate reveal">
+                    <div class="feature-icon warm"><img src="images/piece-fridge.webp" alt="" width="256" height="256" loading="lazy"></div>
+                    <h3>At your own pace</h3>
+                    <p>Run a wave at ×3, pause it, or restart to place again with your pieces where you left them. Sound effects, music, vibration and motion each have their own switch.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Cast -->
+    <section class="cast" id="cast">
+        <div class="container">
+            <div class="section-header reveal">
+                <h2>The cast</h2>
+                <p>Six things from around the house, and nine kinds of creature that would like to get past them.</p>
+            </div>
+
+            <div class="cast-group">
+                <h3 class="cast-title reveal">Your junk</h3>
+                <div class="cast-grid">
+                    <div class="cast-card plate reveal">
+                        <img src="images/piece-slingshot.webp" alt="Slingshot" width="256" height="256" loading="lazy">
+                        <div>
+                            <h4>Slingshot <span class="tag">Crater I</span></h4>
+                            <p>Throws stones in a straight line at the nearest creature. Higher ground and mountains block the shot.</p>
+                        </div>
+                    </div>
+                    <div class="cast-card plate reveal">
+                        <img src="images/piece-fridge.webp" alt="Fridge" width="256" height="256" loading="lazy">
+                        <div>
+                            <h4>Fridge <span class="tag">Crater I</span></h4>
+                            <p>Freezes whoever is on the tile in front and the three behind it. It does no damage, but a hit on ice counts three times.</p>
+                        </div>
+                    </div>
+                    <div class="cast-card plate reveal">
+                        <img src="images/piece-fan.webp" alt="Fan" width="256" height="256" loading="lazy">
+                        <div>
+                            <h4>Fan <span class="tag">Crater II</span></h4>
+                            <p>Blows in a straight line and pushes creatures that way. Pushed off an open edge, they fall into the void.</p>
+                        </div>
+                    </div>
+                    <div class="cast-card plate reveal">
+                        <img src="images/piece-lens.webp" alt="Magnifying glass" width="256" height="256" loading="lazy">
+                        <div>
+                            <h4>Magnifying glass <span class="tag paid">Crater III</span></h4>
+                            <p>Burns every creature in its line that stands in the sun. It melts ice, and does nothing in the shade.</p>
+                        </div>
+                    </div>
+                    <div class="cast-card plate reveal">
+                        <img src="images/piece-toaster.webp" alt="Toaster" width="256" height="256" loading="lazy">
+                        <div>
+                            <h4>Toaster <span class="tag paid">Crater IV</span></h4>
+                            <p>Launches a slice of toast that lands exactly three tiles away and hits that tile and the four beside it. It flies over everything.</p>
+                        </div>
+                    </div>
+                    <div class="cast-card plate reveal">
+                        <img src="images/piece-parasol.webp" alt="Parasol" width="256" height="256" loading="lazy">
+                        <div>
+                            <h4>Parasol <span class="tag paid">Crater V</span></h4>
+                            <p>Shades the nine tiles around it. In the shade the magnifying glass does not burn, ice lasts longer and the lurker cannot be touched.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="cast-group">
+                <h3 class="cast-title reveal">The visitors</h3>
+                <div class="cast-grid">
+                    <div class="cast-card plate reveal">
+                        <img src="images/creature-walker.webp" alt="Walker" width="320" height="320" loading="lazy">
+                        <div>
+                            <h4>Walker <span class="tag">Crater I</span></h4>
+                            <p>Slow and tough. It follows the path with no tricks: if your defence stops it, the groundwork is done.</p>
+                        </div>
+                    </div>
+                    <div class="cast-card plate reveal">
+                        <img src="images/creature-runner.webp" alt="Runner" width="320" height="320" loading="lazy">
+                        <div>
+                            <h4>Runner <span class="tag">Crater I</span></h4>
+                            <p>Fast and frail. It crosses in front of a piece before it fires twice: give it a long line or slow it with cold.</p>
+                        </div>
+                    </div>
+                    <div class="cast-card plate reveal">
+                        <img src="images/creature-digger.webp" alt="Digger" width="320" height="320" loading="lazy">
+                        <div>
+                            <h4>Digger <span class="tag">Crater II</span></h4>
+                            <p>Dives into the marked tunnels and comes out further on. Underground nothing touches it: watch the exit.</p>
+                        </div>
+                    </div>
+                    <div class="cast-card plate reveal">
+                        <img src="images/creature-lurker.webp" alt="Lurker" width="320" height="320" loading="lazy">
+                        <div>
+                            <h4>Lurker <span class="tag paid">Crater III</span></h4>
+                            <p>In the shade nothing touches it. It can only be hit on the sunlit stretches.</p>
+                        </div>
+                    </div>
+                    <div class="cast-card plate reveal">
+                        <img src="images/creature-armoured.webp" alt="Armoured" width="320" height="320" loading="lazy">
+                        <div>
+                            <h4>Armoured <span class="tag paid">Crater IV</span></h4>
+                            <p>Stones bounce off its front and wind does not move it. Shoot it from the side or from behind.</p>
+                        </div>
+                    </div>
+                    <div class="cast-card plate reveal">
+                        <img src="images/creature-carrier.webp" alt="Carrier" width="320" height="320" loading="lazy">
+                        <div>
+                            <h4>Carrier <span class="tag paid">Crater IV</span></h4>
+                            <p>When it dies it releases three fast hatchlings. If it falls into the void, it releases nothing.</p>
+                        </div>
+                    </div>
+                    <div class="cast-card plate reveal">
+                        <img src="images/creature-hatchling.webp" alt="Hatchling" width="320" height="320" loading="lazy">
+                        <div>
+                            <h4>Hatchling <span class="tag paid">Crater IV</span></h4>
+                            <p>Small and very fast. It comes out of a dead carrier.</p>
+                        </div>
+                    </div>
+                    <div class="cast-card plate reveal">
+                        <img src="images/creature-breaker.webp" alt="Breaker" width="320" height="320" loading="lazy">
+                        <div>
+                            <h4>Breaker <span class="tag paid">Crater V</span></h4>
+                            <p>It stops beside your pieces and destroys them. Kill it first, or leave nothing within its reach.</p>
+                        </div>
+                    </div>
+                    <div class="cast-card plate reveal">
+                        <img src="images/creature-monolith.webp" alt="Monolith" width="320" height="320" loading="lazy">
+                        <div>
+                            <h4>Monolith <span class="tag paid">Crater V</span></h4>
+                            <p>Neither ice nor wind affects it. Every few seconds it switches off the pieces nearby.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Screenshots -->
+    <section class="screenshots" id="screenshots">
+        <div class="container">
+            <div class="section-header reveal">
+                <h2>See it in play</h2>
+                <p>The game is played with the phone on its side, so the whole board fits on one screen.</p>
+            </div>
+            <!-- Drop-in frames: replace screenshots/01.png … 04.png with captures of the same 1400 × 644 shape. -->
+            <div class="screenshots-grid">
+                <figure class="screenshot-item reveal">
+                    <div class="screenshot-frame">
+                        <img src="screenshots/01.png" width="1400" height="644" alt="Planning a level: a stepped lunar board with a sand path, ring-shaped anchors, the pieces to place on the right and the creatures that are coming at the bottom left." loading="lazy">
+                    </div>
+                    <figcaption>Crater II · The step</figcaption>
+                </figure>
+                <figure class="screenshot-item reveal">
+                    <div class="screenshot-frame">
+                        <img src="screenshots/02.png" width="1400" height="644" alt="A long pale board with a path that doubles back past six anchors to the habitat, with two slingshots and a fan waiting in the tray." loading="lazy">
+                    </div>
+                    <figcaption>Crater IV · Over the edge, all of it</figcaption>
+                </figure>
+                <figure class="screenshot-item reveal">
+                    <div class="screenshot-frame">
+                        <img src="screenshots/03.png" width="1400" height="644" alt="The first level with a fan: a guiding hand points at an anchor beside a bend where the path runs along the edge of the board." loading="lazy">
+                    </div>
+                    <figcaption>Crater II · Over the edge</figcaption>
+                </figure>
+                <figure class="screenshot-item reveal">
+                    <div class="screenshot-frame">
+                        <img src="screenshots/04.png" width="1400" height="644" alt="A wave in progress: a slingshot, a toaster, a fridge and a fan cover a stretch of path where four walkers are bunched together, with speed, pause and restart buttons on the right." loading="lazy">
+                    </div>
+                    <figcaption>Crater IV · Armoured Ridge</figcaption>
+                </figure>
+            </div>
+        </div>
+    </section>
+
+    <!-- Craters and price -->
+    <section class="craters" id="craters">
+        <div class="container">
+            <div class="section-header reveal">
+                <h2>Two craters free. Three more with one purchase.</h2>
+                <p>No subscription, nothing to buy twice, and no ads either way.</p>
+            </div>
+
+            <div class="crater-row">
+                <div class="crater-card plate reveal">
+                    <img src="images/crater-1.jpg" alt="" width="168" height="168" loading="lazy">
+                    <div class="crater-numeral">Crater I</div>
+                    <h3>Crater Zero</h3>
+                    <span class="tag">Free</span>
+                    <p>13 levels. Slingshot and Fridge against walkers and runners.</p>
+                </div>
+                <div class="crater-card plate reveal">
+                    <img src="images/crater-2.jpg" alt="" width="168" height="168" loading="lazy">
+                    <div class="crater-numeral">Crater II</div>
+                    <h3>The Ledges</h3>
+                    <span class="tag">Free</span>
+                    <p>12 levels. The Fan, open edges, and diggers that take the tunnels.</p>
+                </div>
+                <div class="crater-card plate reveal">
+                    <img src="images/crater-3.jpg" alt="" width="168" height="168" loading="lazy">
+                    <div class="crater-numeral">Crater III</div>
+                    <h3>Sea of Shadows</h3>
+                    <span class="tag paid">Purchase</span>
+                    <p>12 levels. The Magnifying glass, sun and shade, and lurkers.</p>
+                </div>
+                <div class="crater-card plate reveal">
+                    <img src="images/crater-4.jpg" alt="" width="168" height="168" loading="lazy">
+                    <div class="crater-numeral">Crater IV</div>
+                    <h3>Armoured Ridge</h3>
+                    <span class="tag paid">Purchase</span>
+                    <p>12 levels. The Toaster, the armoured, and carriers with their hatchlings.</p>
+                </div>
+                <div class="crater-card plate reveal">
+                    <img src="images/crater-5.jpg" alt="" width="168" height="168" loading="lazy">
+                    <div class="crater-numeral">Crater V</div>
+                    <h3>Last Refuge</h3>
+                    <span class="tag paid">Purchase</span>
+                    <p>12 levels of two or three waves. The Parasol, breakers and the Monolith.</p>
+                </div>
+            </div>
+
+            <div class="pricing-cards reveal">
+                <div class="pricing-card plate">
+                    <div class="pricing-badge free">Free</div>
+                    <h3>Craters I and II</h3>
+                    <p class="price-note">The free game, start to finish.</p>
+                    <ul class="pricing-features">
+                        <li>
+                            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                            25 levels in two craters
+                        </li>
+                        <li>
+                            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                            Slingshot, Fridge and Fan
+                        </li>
+                        <li>
+                            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                            1 free hint a day
+                        </li>
+                        <li>
+                            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                            No ads
+                        </li>
+                    </ul>
+                </div>
+                <div class="pricing-card plate featured">
+                    <div class="pricing-badge premium">One-time purchase</div>
+                    <h3>Craters III, IV and V</h3>
+                    <p class="price-note">One payment, for good. Not a subscription.</p>
+                    <ul class="pricing-features">
+                        <li>
+                            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                            36 more levels, in three craters
+                        </li>
+                        <li>
+                            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                            Magnifying glass, Toaster and Parasol
+                        </li>
+                        <li>
+                            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                            New creatures and levels of several waves
+                        </li>
+                        <li>
+                            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                            3 free hints a day instead of 1
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <p class="price-line reveal"><strong>The purchase changes no piece, rule or result of any level.</strong> It opens three more craters and nothing else. The price is shown in the game before you buy, and each crater still has to be reached with stars: 18 for Crater II, 36 for III, 54 for IV and 72 for V.</p>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta" id="download">
+        <div class="container">
+            <h2>The habitat will not <span class="accent">hold itself</span></h2>
+            <p>Level one: two slingshots, one path, and walkers on the way.</p>
+            <a href="https://apps.apple.com/app/id6852095713" class="store-badge large">
+                <img src="images/app-store-badge.svg" alt="Download on the App Store" width="162" height="54">
+            </a>
+        </div>
+        <img class="moon-limb" src="images/moon-limb.webp" alt="" width="1920" height="274" loading="lazy">
+    </section>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <a href="index.html" class="logo">
+                <img src="images/app-icon-128.png" alt="" width="34" height="34">
+                <span>Moon<em>Junk</em></span>
+            </a>
+            <ul class="footer-links">
+                <li><a href="support.html">Support</a></li>
+                <li><a href="privacy-policy.html">Privacy Policy</a></li>
+                <li><a href="mailto:joamaferapps@gmail.com?subject=MoonJunk">Contact</a></li>
+            </ul>
+            <p class="copyright">&copy; 2026 MoonJunk. All rights reserved.</p>
+        </div>
+        <p class="legal">Apple, the Apple logo, iPhone and iPad are trademarks of Apple Inc. App Store is a service mark of Apple Inc.</p>
+    </footer>
+
+    <script>
+        // ── Canvas Starfield: the game's night sky, twinkling slowly ──
+        (function() {
+            const canvas = document.getElementById('starfield');
+            const ctx = canvas.getContext('2d');
+            const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const STAR_COUNT = 260;
+            let stars = [], w = 0, h = 0, timer = 0;
+
+            function createStars() {
+                stars = [];
+                for (let i = 0; i < STAR_COUNT; i++) {
+                    const tint = Math.random();
+                    stars.push({
+                        xPct: Math.random(),
+                        yPct: Math.random(),
+                        r: Math.random() * 1.3 + 0.3,
+                        alpha: Math.random() * 0.55 + 0.2,
+                        // Most stars are white; a few are warm or cool, as in the game's sky.
+                        hue: tint < 0.1 ? 28 : (tint < 0.22 ? 215 : 0),
+                        sat: tint < 0.22 ? 60 : 0,
+                        speed: Math.random() * 0.9 + 0.3,
+                        phase: Math.random() * Math.PI * 2
+                    });
+                }
+            }
+
+            function resize() {
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                w = window.innerWidth;
+                h = window.innerHeight;
+                canvas.width = Math.round(w * dpr);
+                canvas.height = Math.round(h * dpr);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                draw(performance.now());
+            }
+
+            function draw(now) {
+                const t = now / 1000;
+                ctx.clearRect(0, 0, w, h);
+                for (const s of stars) {
+                    const twinkle = calm ? 1 : 0.72 + 0.28 * Math.sin(t * s.speed + s.phase);
+                    const a = s.alpha * twinkle;
+                    ctx.fillStyle = s.sat > 0
+                        ? `hsla(${s.hue}, ${s.sat}%, 82%, ${a})`
+                        : `rgba(255, 255, 255, ${a})`;
+                    ctx.beginPath();
+                    ctx.arc(s.xPct * w, s.yPct * h, s.r, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            function start() {
+                if (calm || timer) return;
+                timer = setInterval(() => draw(performance.now()), 80);
+            }
+            function stop() {
+                clearInterval(timer);
+                timer = 0;
+            }
+
+            createStars();
+            resize();
+            start();
+            window.addEventListener('resize', resize);
+            document.addEventListener('visibilitychange', () => document.hidden ? stop() : start());
+        })();
+
+        // ── Scroll Reveal ──
+        const reveals = document.querySelectorAll('.reveal');
+        if ('IntersectionObserver' in window) {
+            const revealObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        revealObserver.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+            reveals.forEach(el => revealObserver.observe(el));
+        } else {
+            reveals.forEach(el => el.classList.add('visible'));
+        }
+
+        // ── Nav scroll effect ──
+        window.addEventListener('scroll', () => {
+            document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 50);
+        }, { passive: true });
+
+        // ── Animated counters ──
+        const counters = document.querySelectorAll('.stat-number[data-target]');
+        const calmCounters = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if ('IntersectionObserver' in window && !calmCounters) {
+            let countersDone = false;
+            const counterObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting && !countersDone) {
+                        countersDone = true;
+                        counters.forEach(el => {
+                            const target = parseInt(el.dataset.target, 10);
+                            const duration = 1400;
+                            const start = performance.now();
+                            function update(now) {
+                                const progress = Math.min((now - start) / duration, 1);
+                                const eased = 1 - Math.pow(1 - progress, 3);
+                                el.textContent = Math.round(eased * target);
+                                if (progress < 1) requestAnimationFrame(update);
+                            }
+                            requestAnimationFrame(update);
+                        });
+                    }
+                });
+            }, { threshold: 0.3 });
+            counters.forEach(el => counterObserver.observe(el));
+        }
+    </script>
+</body>
+</html>
