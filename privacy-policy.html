@@ -286,11 +286,11 @@
                 <p class="last-updated">Last updated: December 25, 2026</p>
 
                 <div class="highlight-box">
-                    <p>MoonJunk collects no personal data. It has no accounts, no ads, no analytics and no tracking, and it contains no third-party code. Your stars, your hints and your settings are kept on your device and nowhere else.</p>
+                    <p>No accounts. No ads. No analytics. No tracking. MoonJunk runs no servers of its own. Your stars, your hints and your settings are kept on your device and nowhere else. The only data that ever leaves it goes to Apple and to RevenueCat, to confirm the one purchase and to see which Apple Ads campaign brought you.</p>
                 </div>
 
                 <h2>Overview</h2>
-                <p>MoonJunk is a puzzle game for iPhone and iPad made by an independent developer (“we”, “us”). This policy covers the MoonJunk app and this website. The game has no server behind it: we run no backend, no accounts and no database, so there is nowhere for your data to go.</p>
+                <p>MoonJunk is a puzzle game for iPhone and iPad made by an independent developer (“we”, “us”). This policy covers the MoonJunk app and this website. The game has no server behind it: we run no backend, no accounts and no database. Besides Apple's own services, the only one it uses is RevenueCat, to check the purchase, as described under In-App Purchase.</p>
 
                 <h2>What the Game Keeps on Your Device</h2>
                 <p>To remember where you are, the game saves a small amount of information in its own storage on your device:</p>
@@ -301,33 +301,41 @@
                     <li><strong>Tutorial.</strong> Whether you have already turned a piece and removed a piece once, so the game stops explaining those gestures.</li>
                     <li><strong>Purchase status.</strong> Whether you own Craters III, IV and V, so they open without an internet connection.</li>
                 </ul>
-                <p>None of this is sent to us or to anyone else, and none of it identifies you. If you back up your device, iOS may include it in your own backup, as it does for other apps.</p>
+                <p>Your progress, hints, settings and tutorial state are never sent to us or to anyone else, and none of it identifies you. Whether you own the craters is the one thing checked online, as described under In-App Purchase. If you back up your device, iOS may include all of this in your own backup, as it does for other apps.</p>
 
                 <h2>What We Do Not Collect</h2>
-                <p>MoonJunk does <strong>not</strong> collect, and has no way to receive:</p>
+                <p>MoonJunk does <strong>not</strong> collect:</p>
                 <ul>
                     <li>Your name, email address, phone number or Apple Account</li>
                     <li>Location data of any kind</li>
-                    <li>Device identifiers or advertising identifiers</li>
+                    <li>Advertising identifiers (the game uses no advertising ID and shows no ads)</li>
                     <li>Usage analytics, behavioural tracking or crash telemetry</li>
                     <li>Contacts, photos, files, messages, camera or microphone input</li>
                     <li>Your game progress</li>
                 </ul>
-                <p>The game asks for no system permissions, never asks you to create an account or sign in, and does not track you across apps or websites. Nothing is sold or shared, because nothing is collected.</p>
+                <p>The game asks for no system permissions, never asks you to create an account or sign in, and does not track you across apps or websites. Nothing is sold, and nothing is shared with other companies for their own use.</p>
 
-                <h2>No Third-Party Code</h2>
-                <p>MoonJunk contains no third-party software development kits: no analytics, no advertising, no crash reporting and no social network code. It is built only with Apple's own frameworks. The game makes no network connections of its own. The one part that talks to the internet is Apple's in-app purchase system, described next.</p>
+                <h2>Third-Party Code</h2>
+                <p>MoonJunk contains no analytics, advertising, crash reporting or social network code. Everything is built with Apple's own frameworks, with one exception: RevenueCat, a service that manages in-app purchases. The purchase check and the Apple Ads token described next are the only times the game talks to the internet.</p>
 
                 <h2>In-App Purchase</h2>
                 <p>MoonJunk offers one optional, one-time purchase that opens Craters III, IV and V. It is not a subscription. The transaction is handled entirely by Apple through the App Store.</p>
-                <p>When the game opens, and when you buy or restore, it asks the App Store for the price of the purchase and whether your Apple Account owns it. Apple answers yes or no, and the game saves that answer on your device. We never see, process or store your payment details, your Apple Account or your billing address. Apple's handling of purchase data is described in <a href="https://www.apple.com/legal/privacy/" target="_blank" rel="noopener">Apple's Privacy Policy</a>. Refunds are requested from Apple at <a href="https://reportaproblem.apple.com" target="_blank" rel="noopener">reportaproblem.apple.com</a>.</p>
+                <p>We never see, process or store your payment details, your Apple Account or your billing address. Whether or not you own the craters is the only purchase information the game handles, and it is used solely to open what you paid for; the game saves that answer on your device, so the craters open offline. Apple's handling of purchase data is described in <a href="https://www.apple.com/legal/privacy/" target="_blank" rel="noopener">Apple's Privacy Policy</a>. Refunds are requested from Apple at <a href="https://reportaproblem.apple.com" target="_blank" rel="noopener">reportaproblem.apple.com</a>.</p>
+                <p>To check whether you own the craters, the game uses <a href="https://www.revenuecat.com" target="_blank" rel="noopener">RevenueCat</a>. When the game opens, and when you buy or restore, it sends RevenueCat:</p>
+                <ul>
+                    <li>A random ID created by the game on your device. It isn't your name, email, Apple Account or advertising identifier, and we have no way to connect it to you.</li>
+                    <li>The purchase details the App Store provides: which product was bought, when, the price and currency, and the country or region of your store account.</li>
+                    <li>Basic technical details needed to answer the request, such as the game's version, the iOS version and the device's language.</li>
+                </ul>
+                <p>This is used only to confirm the purchase and open the craters, and to show us totals such as how many people bought them. It is not used for advertising or to track you across other apps or websites. RevenueCat's handling of this data is described in <a href="https://www.revenuecat.com/privacy" target="_blank" rel="noopener">RevenueCat's privacy policy</a>.</p>
+                <p id="apple-ads"><strong>Apple Ads attribution.</strong> If you installed MoonJunk after tapping an ad on the App Store, Apple can tell us which ad campaign and search keyword led to the install. The game asks Apple for a one-time token through Apple's AdServices framework and passes it to RevenueCat, which uses it to get that campaign information from Apple. We use it only to see which ads lead to downloads and purchases, so we know which ones are worth paying for. It doesn't use your advertising identifier, isn't combined with data from other companies and isn't used to track you, which is why iOS doesn't ask for tracking permission. If you didn't come from an ad, there's nothing to record.</p>
                 <p>Like every developer on the App Store, we receive sales reports from Apple: how many downloads and purchases there were, by date and country or region. They do not identify you. If you have chosen in iOS Settings to share analytics with app developers, Apple may also show us aggregated usage and crash statistics. Those come from Apple and iOS, not from code in the game, and you can turn that sharing off in Settings → Privacy &amp; Security → Analytics &amp; Improvements.</p>
 
                 <h2>Advertising</h2>
-                <p>MoonJunk shows no adverts and contains no advertising SDK. It does not use the advertising identifier and never asks for permission to track you. If that ever changes, this policy will be updated before the change reaches you.</p>
+                <p>MoonJunk shows no adverts and contains no advertising SDK. It does not use the advertising identifier and never asks for permission to track you. If that ever changes, this policy will be updated before the change reaches you. We may advertise MoonJunk itself on the App Store; how we see which of those ads work is described under Apple Ads attribution above.</p>
 
                 <h2>Deleting Your Data</h2>
-                <p>Because we hold nothing, there is nothing for us to delete, correct or export. Everything the game has stored is on your device, and deleting MoonJunk removes all of it at once. Records of a purchase are kept by Apple under Apple's own policies; we cannot see or delete them.</p>
+                <p>Everything the game has stored is on your device. Settings → Reset progress inside the game clears your stars, and deleting MoonJunk removes all of it at once. Records of a purchase are kept by Apple under Apple's own policies; we cannot see or delete them. RevenueCat also keeps a record of the purchase under the game's random ID, which isn't linked to you. Apart from that anonymous record we hold no copy of anything, so there is nothing else for us to delete, correct or export.</p>
                 <p>Progress does not sync between devices and we keep no copy, so we cannot restore stars after the game has been deleted. The purchase itself can be restored at any time from Settings → Restore purchases in the game.</p>
 
                 <h2>Children's Privacy</h2>
